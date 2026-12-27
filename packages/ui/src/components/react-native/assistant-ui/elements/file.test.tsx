@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { File, FileIconDisplay, FileOpen } from "./file";
+import { File, FileIconDisplay, FileOpen, formatFileSize } from "./file";
 
 const h = vi.hoisted(() => ({ openURL: vi.fn(() => Promise.resolve()) }));
 
@@ -236,5 +236,18 @@ describe("File", () => {
       root.render(<FileOpen data="file-id" sourceType="id" />);
     });
     expect(container.querySelector("button")).toBeNull();
+  });
+});
+
+describe("formatFileSize", () => {
+  it.each([
+    [1023, "1023 B"],
+    [1024, "1.0 KB"],
+    [1_048_524, "1023.9 KB"],
+    [1_048_525, "1.0 MB"],
+    [1_048_575, "1.0 MB"],
+    [1_048_576, "1.0 MB"],
+  ])("formats %s bytes as %s", (bytes, expected) => {
+    expect(formatFileSize(bytes)).toBe(expected);
   });
 });

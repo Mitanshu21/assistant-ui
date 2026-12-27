@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { File } from "./file";
+import { File, formatFileSize } from "./file";
 
 afterEach(cleanup);
 
@@ -188,5 +188,18 @@ describe("File media players", () => {
     expect(container.querySelector('[data-slot="file-root"]')).toBeTruthy();
     expect(container.querySelector('[data-slot="file-player"]')).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
+  });
+});
+
+describe("formatFileSize", () => {
+  it.each([
+    [1023, "1023 B"],
+    [1024, "1.0 KB"],
+    [1_048_524, "1023.9 KB"],
+    [1_048_525, "1.0 MB"],
+    [1_048_575, "1.0 MB"],
+    [1_048_576, "1.0 MB"],
+  ])("formats %s bytes as %s", (bytes, expected) => {
+    expect(formatFileSize(bytes)).toBe(expected);
   });
 });
